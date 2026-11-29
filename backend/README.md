@@ -40,6 +40,8 @@ uvicorn app.main:app --host 0.0.0.0 --port $PORT
 
 Set the Kafka variables from `.env.example` in the Render service's environment settings. `CORS_ORIGINS` lists exact origins (local development by default). `CORS_ORIGIN_REGEX` allows the production FrostGuard Cloudflare Pages hostname and its deployment/branch aliases for REST and WebSocket requests. Set it in Render if overriding the default. Use `/health` as the optional HTTP health-check path; Kafka reconnects independently, so readiness should not make the API process unhealthy during a broker interruption.
 
+The repository's `.github/workflows/render-keepalive.yml` requests `/health` every 10 minutes to reduce cold starts on a Free Render service. GitHub scheduled runs are best-effort and can be delayed or skipped, so this does not guarantee continuous availability. Render's paid web service plans avoid Free-instance idle spin-down.
+
 ## Tests
 
 ```powershell

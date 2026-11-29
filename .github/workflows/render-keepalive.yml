@@ -1,0 +1,24 @@
+name: Keep Render backend warm
+
+on:
+  # Offset from the top of the hour to reduce GitHub schedule congestion.
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: render-backend-keepalive
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    name: Ping backend health endpoint
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request Render health endpoint
+        run: >-
+          curl --fail --silent --show-error --location --max-time 120
+          https://frostguard-backend.onrender.com/health
