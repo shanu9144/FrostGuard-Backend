@@ -30,6 +30,16 @@ Never commit `.env` or expose Kafka credentials to the frontend. `.env.example` 
 
 Check readiness with `Invoke-RestMethod http://127.0.0.1:8000/ready`. A ready response means the Kafka consumer connected and its configured output topics were accessible.
 
+## Deploy on Render
+
+For a Docker Web Service, set the service root directory to `backend` and use its `Dockerfile`. The container listens on `0.0.0.0` and uses Render's `PORT` value (defaulting to `8000` for local Docker runs). For Render's native Python runtime, set the build command to `pip install -r requirements.txt` and use this start command:
+
+```sh
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
+Set the Kafka variables from `.env.example` in the Render service's environment settings. Set `CORS_ORIGINS` to include the deployed dashboard's exact `https://` origin. Use `/health` as the optional HTTP health-check path; Kafka reconnects independently, so readiness should not make the API process unhealthy during a broker interruption.
+
 ## Tests
 
 ```powershell
