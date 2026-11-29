@@ -38,7 +38,7 @@ For a Docker Web Service, set the service root directory to `backend` and use it
 uvicorn app.main:app --host 0.0.0.0 --port $PORT
 ```
 
-Set the Kafka variables from `.env.example` in the Render service's environment settings. Set `CORS_ORIGINS` to include the deployed dashboard's exact `https://` origin. Use `/health` as the optional HTTP health-check path; Kafka reconnects independently, so readiness should not make the API process unhealthy during a broker interruption.
+Set the Kafka variables from `.env.example` in the Render service's environment settings. `CORS_ORIGINS` lists exact origins (local development by default). `CORS_ORIGIN_REGEX` allows the production FrostGuard Cloudflare Pages hostname and its deployment/branch aliases for REST and WebSocket requests. Set it in Render if overriding the default. Use `/health` as the optional HTTP health-check path; Kafka reconnects independently, so readiness should not make the API process unhealthy during a broker interruption.
 
 ## Tests
 

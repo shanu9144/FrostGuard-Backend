@@ -85,6 +85,8 @@ VITE_WS_URL=ws://127.0.0.1:8000/ws/events
 
 Vite reads these values at startup. Restart the frontend after changing them.
 
+For a Render Static Site, add `VITE_API_BASE_URL=https://frostguard-backend.onrender.com` and `VITE_WS_URL=wss://frostguard-backend.onrender.com/ws/events` under the site's Environment settings, then deploy again so Vite rebuilds with those public endpoints. In the backend Render service, set `CORS_ORIGINS` to the frontend site's exact origin (for example, `https://your-dashboard.onrender.com`); this is the frontend URL, not the backend URL.
+
 ### Backend
 
 Open a second terminal in `frostguard-dashboard\backend`:

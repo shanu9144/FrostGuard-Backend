@@ -15,6 +15,7 @@
 **/dist/
 **/dist-ssr/
 *.local
+.wrangler/
 
 # Logs and OS/editor files
 *.log

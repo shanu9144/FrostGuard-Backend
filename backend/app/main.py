@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 import logging
 import os
 import asyncio
+import re
 logging.basicConfig(level=getattr(logging, os.getenv('LOG_LEVEL','INFO').upper(), logging.INFO), format='%(asctime)s %(levelname)s %(name)s %(message)s')
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,7 +20,14 @@ async def lifespan(app):
         logging.getLogger(__name__).info('Stopping Kafka consumer and API')
         worker.stop()
 app=FastAPI(title='FrostGuard Monitoring API',version='0.1.0',lifespan=lifespan)
-app.add_middleware(CORSMiddleware,allow_origins=list(settings.cors_origins),allow_credentials=False,allow_methods=['GET'],allow_headers=['*'])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(settings.cors_origins),
+    allow_origin_regex=settings.cors_origin_regex,
+    allow_credentials=False,
+    allow_methods=['GET'],
+    allow_headers=['*'],
+)
 @app.get('/health')
 def health(): return {'status':'ok'}
 @app.get('/ready')
@@ -46,7 +54,8 @@ def dlq(): return list(state.dlq)
 @app.websocket('/ws/events')
 async def events(ws:WebSocket):
     origin=ws.headers.get('origin')
-    if origin and origin not in settings.cors_origins: await ws.close(code=1008); return
+    if origin and origin not in settings.cors_origins and not re.fullmatch(settings.cors_origin_regex, origin):
+        await ws.close(code=1008); return
     await ws.accept(); queue=await manager.add(); await queue.put(manager.envelope('snapshot',state.snapshot()))
     try:
         while True:

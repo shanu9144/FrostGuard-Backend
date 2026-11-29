@@ -24,6 +24,9 @@ class Settings:
     api_host: str = os.getenv('API_HOST', '127.0.0.1')
     api_port: int = int(os.getenv('API_PORT', '8000'))
     cors_origins: tuple = tuple(x.strip() for x in os.getenv('CORS_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173').split(',') if x.strip())
+    cors_origin_regex: str = os.getenv('CORS_ORIGIN_REGEX', '').strip() or (
+        r'^https://(?:[a-z0-9-]+\.)*frostguard-dashboard\.pages\.dev$'
+    )
     def validate(self):
         if self.auto_offset_reset not in {'latest', 'earliest', 'error'}: raise ValueError('Invalid KAFKA_AUTO_OFFSET_RESET')
         if self.bootstrap_servers and (not self.username or not self.password): raise ValueError('Kafka credentials are required when a broker is configured')
